@@ -46,7 +46,9 @@ export function CreateOrgModal({
 		<Dialog open={open} onOpenChange={onOpenChange}>
 			<DialogContent className="sm:max-w-md">
 				<DialogHeader>
-					<DialogTitle>Create organization</DialogTitle>
+					<DialogTitle className="font-heading text-lg">
+						Create organization
+					</DialogTitle>
 					<DialogDescription>
 						An organization groups your isolated team workspaces and members.
 					</DialogDescription>
@@ -81,7 +83,7 @@ export function CreateOrgModal({
 						<Button
 							type="submit"
 							disabled={createOrg.isPending}
-							className="bg-zinc-950 text-white hover:bg-zinc-800"
+							className="bg-[#7a5357] text-white hover:bg-[#664347]"
 						>
 							{createOrg.isPending && (
 								<Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -125,7 +127,9 @@ export function CreateWorkspaceModal({
 		<Dialog open={open} onOpenChange={onOpenChange}>
 			<DialogContent className="sm:max-w-md">
 				<DialogHeader>
-					<DialogTitle>Create isolated workspace</DialogTitle>
+					<DialogTitle className="font-heading text-lg">
+						Create isolated workspace
+					</DialogTitle>
 					<DialogDescription>
 						Only members added to this workspace can access its boards and tasks.
 					</DialogDescription>
@@ -172,7 +176,7 @@ export function CreateWorkspaceModal({
 						<Button
 							type="submit"
 							disabled={createWs.isPending}
-							className="bg-zinc-950 text-white hover:bg-zinc-800"
+							className="bg-[#7a5357] text-white hover:bg-[#664347]"
 						>
 							{createWs.isPending && (
 								<Loader2 className="mr-2 h-4 w-4 animate-spin" />

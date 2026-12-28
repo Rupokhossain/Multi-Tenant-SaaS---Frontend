@@ -1,14 +1,19 @@
 import type { Metadata } from "next";
-import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { DM_Sans, JetBrains_Mono, Outfit } from "next/font/google";
 import { AppProviders } from "@/providers/AppProviders";
 import "./globals.css";
 
-const jakarta = Plus_Jakarta_Sans({
+const dmSans = DM_Sans({
 	subsets: ["latin"],
 	variable: "--font-sans",
 });
 
-const mono = JetBrains_Mono({
+const outfit = Outfit({
+	subsets: ["latin"],
+	variable: "--font-heading",
+});
+
+const jetbrainsMono = JetBrains_Mono({
 	subsets: ["latin"],
 	variable: "--font-mono",
 });
@@ -25,8 +30,12 @@ export default function RootLayout({
 	children: React.ReactNode;
 }>) {
 	return (
-		<html lang="en" className={`${jakarta.variable} ${mono.variable}`}>
-			<body className="font-sans antialiased bg-white text-zinc-950">
+		<html
+			lang="en"
+			suppressHydrationWarning
+			className={`${dmSans.variable} ${outfit.variable} ${jetbrainsMono.variable}`}
+		>
+			<body className="font-sans antialiased bg-background text-foreground">
 				<AppProviders>{children}</AppProviders>
 			</body>
 		</html>

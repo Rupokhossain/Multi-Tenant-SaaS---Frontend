@@ -167,3 +167,31 @@ export interface INotification {
 	isRead: boolean;
 	createdAt: string;
 }
+
+export interface IMemberWorkload {
+	user: IUserSummary;
+	role: WorkspaceRole;
+	assignedCount: number;
+	completedCount: number;
+	overdueCount: number;
+	completionRate: number;
+}
+
+export interface IWorkspaceAnalytics {
+	workspaceId: string;
+	totalProjects: number;
+	totalMembers: number;
+	summary: {
+		totalTasks: number;
+		todoTasks: number;
+		inProgressTasks: number;
+		completedTasks: number;
+		overdueTasks: number;
+		unassignedTasks: number;
+		completionRate: number;
+	};
+	byCategory: Record<ColumnCategory, number>;
+	byPriority: Record<TaskPriority, number>;
+	memberWorkload: IMemberWorkload[];
+	weeklyThroughput: Array<{ date: string; completedCount: number }>;
+}

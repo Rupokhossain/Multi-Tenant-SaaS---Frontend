@@ -6,7 +6,8 @@ import { type ReactNode, useEffect, useState } from "react";
 import { Toaster } from "sonner";
 import { API_BASE_URL, api } from "@/lib/api";
 import { useAuthStore } from "@/store/useAuthStore";
-import { IApiResponse, IUser } from "@/types";
+import { type ThemeMode, useThemeStore } from "@/store/useThemeStore";
+import type { IApiResponse, IUser } from "@/types";
 
 
 let initPromise: Promise<void> | null = null;
@@ -50,9 +51,17 @@ export function AppProviders({ children }: { children: ReactNode }) {
 			}),
 	);
 
+	const setTheme = useThemeStore((s) => s.setTheme);
+
 	useEffect(() => {
+		const savedTheme = localStorage.getItem(
+			"sprintdesk_theme",
+		) as ThemeMode | null;
+		if (savedTheme === "dark" || savedTheme === "light") {
+			setTheme(savedTheme);
+		}
 		restoreSession();
-	}, []);
+	}, [setTheme]);
 
 	return (
 		<QueryClientProvider client={queryClient}>

@@ -9,7 +9,9 @@ import type {
 	IApiResponse,
 	INotification,
 	IOrganization,
+	IProject,
 	IWorkspace,
+	IWorkspaceAnalytics,
 } from "@/types";
 
 export function useOrganizations() {
@@ -32,6 +34,34 @@ export function useWorkspaces(orgId: string | null) {
 		queryFn: async () => {
 			const res = await api.get<IApiResponse<IWorkspace[]>>(
 				`/orgs/${orgId}/workspaces`,
+			);
+			return res.data.data;
+		},
+	});
+}
+
+export function useWorkspaceProjects(workspaceId: string | null) {
+	const user = useAuthStore((s) => s.user);
+	return useQuery({
+		queryKey: ["projects", workspaceId],
+		enabled: Boolean(user && workspaceId),
+		queryFn: async () => {
+			const res = await api.get<IApiResponse<IProject[]>>(
+				`/workspaces/${workspaceId}/projects`,
+			);
+			return res.data.data;
+		},
+	});
+}
+
+export function useWorkspaceAnalytics(workspaceId: string | null) {
+	const user = useAuthStore((s) => s.user);
+	return useQuery({
+		queryKey: ["workspace-analytics", workspaceId],
+		enabled: Boolean(user && workspaceId),
+		queryFn: async () => {
+			const res = await api.get<IApiResponse<IWorkspaceAnalytics>>(
+				`/workspaces/${workspaceId}/analytics`,
 			);
 			return res.data.data;
 		},
@@ -83,7 +113,7 @@ export function useNotifications() {
 	return useQuery({
 		queryKey: ["notifications"],
 		enabled: Boolean(user),
-		refetchInterval: 30000, // প্রতি ৩০ সেকেন্ডে ব্যাকগ্রাউন্ডে নতুন নোটিফিকেশন চেক করবে
+		refetchInterval: 30000,
 		queryFn: async () => {
 			const res = await api.get<
 				IApiResponse<{ notifications: INotification[]; unreadCount: number }>

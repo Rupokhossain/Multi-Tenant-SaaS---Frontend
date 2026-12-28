@@ -53,27 +53,32 @@ export default function AcceptInvitePage() {
 	});
 
 	return (
-		<div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-			<div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+		<div className="flex min-h-screen items-center justify-center bg-background px-4">
+			<div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
 				{isLoading || isAuthLoading ? (
 					<div className="flex flex-col items-center py-8">
-						<Loader2 className="h-7 w-7 animate-spin text-indigo-600" />
-						<p className="mt-3 text-sm text-slate-500">Loading invitation...</p>
+						<Loader2 className="h-7 w-7 animate-spin text-[#7a5357] dark:text-[#d8a3a8]" />
+						<p className="mt-3 text-sm text-muted-foreground">
+							Loading invitation...
+						</p>
 					</div>
 				) : error || !data ? (
 					<div className="text-center">
 						<XCircle className="mx-auto h-10 w-10 text-rose-500" />
-						<h1 className="mt-3 text-xl font-semibold text-slate-900">
+						<h1 className="font-heading mt-3 text-xl font-semibold text-foreground">
 							Invalid or Expired Invitation
 						</h1>
-						<p className="mt-1.5 text-sm text-slate-600">
-							{getApiErrorMessage(error, "This invitation link is no longer valid.")}
+						<p className="mt-1.5 text-sm text-muted-foreground">
+							{getApiErrorMessage(
+								error,
+								"This invitation link is no longer valid.",
+							)}
 						</p>
 						<Link
 							href="/dashboard"
 							className={cn(
 								buttonVariants(),
-								"mt-6 bg-indigo-600 text-white hover:bg-indigo-700",
+								"mt-6 bg-[#7a5357] text-white hover:bg-[#664448]",
 							)}
 						>
 							Go to Dashboard
@@ -81,28 +86,28 @@ export default function AcceptInvitePage() {
 					</div>
 				) : (
 					<div>
-						<div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-100 text-indigo-600">
+						<div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#7a5357]/12 text-[#7a5357] dark:bg-[#7a5357]/25 dark:text-[#e3b8bc]">
 							<Building2 className="h-6 w-6" />
 						</div>
-						<h1 className="mt-4 text-xl font-semibold text-slate-900">
+						<h1 className="font-heading mt-4 text-xl font-semibold text-foreground">
 							Join {data.organization.name}
 						</h1>
-						<p className="mt-1 text-sm text-slate-600">
+						<p className="mt-1 text-sm text-muted-foreground">
 							Invited email:{" "}
-							<span className="font-medium text-slate-900">{data.email}</span>
+							<span className="font-medium text-foreground">{data.email}</span>
 						</p>
 
-						<div className="mt-4 space-y-2 rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-sm">
-							<div className="flex justify-between">
-								<span className="text-slate-500">Organization Role</span>
-								<span className="rounded bg-indigo-100 px-2 py-0.5 text-xs font-semibold text-indigo-700">
+						<div className="mt-4 space-y-2 rounded-xl border border-border bg-muted/40 p-3.5 text-sm">
+							<div className="flex items-center justify-between">
+								<span className="text-muted-foreground">Organization Role</span>
+								<span className="rounded-md bg-[#7a5357]/12 px-2 py-0.5 text-xs font-semibold text-[#7a5357] dark:bg-[#7a5357]/25 dark:text-[#e3b8bc]">
 									{data.orgRole}
 								</span>
 							</div>
 							{data.workspace && (
-								<div className="flex justify-between">
-									<span className="text-slate-500">Workspace</span>
-									<span className="font-medium text-slate-900">
+								<div className="flex items-center justify-between">
+									<span className="text-muted-foreground">Workspace</span>
+									<span className="font-medium text-foreground">
 										{data.workspace.name} ({data.workspaceRole})
 									</span>
 								</div>
@@ -111,13 +116,14 @@ export default function AcceptInvitePage() {
 
 						{user ? (
 							<div className="mt-6 space-y-3">
-								<p className="text-xs text-slate-500">
-									Signed in as <strong>{user.email}</strong>
+								<p className="text-xs text-muted-foreground">
+									Signed in as{" "}
+									<strong className="text-foreground">{user.email}</strong>
 								</p>
 								<Button
 									onClick={() => acceptMutation.mutate()}
 									disabled={acceptMutation.isPending}
-									className="h-11 w-full bg-indigo-600 text-sm font-medium text-white hover:bg-indigo-700"
+									className="h-11 w-full bg-[#7a5357] text-sm font-medium text-white hover:bg-[#664448]"
 								>
 									{acceptMutation.isPending ? (
 										<Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -133,7 +139,7 @@ export default function AcceptInvitePage() {
 									href={`/login?redirect=${encodeURIComponent(`/invite/${token}`)}`}
 									className={cn(
 										buttonVariants(),
-										"h-11 w-full justify-center bg-indigo-600 text-sm text-white hover:bg-indigo-700",
+										"h-11 w-full justify-center bg-[#7a5357] text-sm text-white hover:bg-[#664448]",
 									)}
 								>
 									Sign in to accept
