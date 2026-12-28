@@ -2,7 +2,7 @@
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import axios from "axios";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, Suspense, useEffect, useState } from "react";
 import { Toaster } from "sonner";
 import { API_BASE_URL, api } from "@/lib/api";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -65,7 +65,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
 
 	return (
 		<QueryClientProvider client={queryClient}>
-			{children}
+			<Suspense fallback={null}>{children}</Suspense>
 			<Toaster position="top-right" richColors closeButton />
 		</QueryClientProvider>
 	);

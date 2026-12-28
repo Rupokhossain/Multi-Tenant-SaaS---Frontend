@@ -302,7 +302,7 @@ export default function DashboardOverviewPage() {
 														return (
 															<Link
 																key={proj.id}
-																href={`/dashboard/workspaces/${activeWs.id}/projects`}
+																href={`/dashboard/workspaces/${activeWs.id}/projects/${proj.id}`}
 																className="group rounded-xl border border-border bg-background/50 p-4 transition-all hover:border-[#7a5357]/60 hover:bg-card"
 															>
 																<div className="flex items-center justify-between gap-2">

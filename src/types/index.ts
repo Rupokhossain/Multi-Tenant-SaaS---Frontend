@@ -177,10 +177,25 @@ export interface IMemberWorkload {
 	completionRate: number;
 }
 
-export interface IWorkspaceAnalytics {
-	workspaceId: string;
-	totalProjects: number;
-	totalMembers: number;
+export interface IWorkspaceMemberRow {
+	id: string;
+	userId: string;
+	role: WorkspaceRole;
+	joinedAt: string;
+	user: IUserSummary;
+}
+
+export interface ITaskDetail extends ITask {
+	project: {
+		id: string;
+		name: string;
+		key: string;
+		workspaceId: string;
+	};
+	activities: IActivityLog[];
+}
+
+export interface IAnalyticsMetrics {
 	summary: {
 		totalTasks: number;
 		todoTasks: number;
@@ -194,4 +209,26 @@ export interface IWorkspaceAnalytics {
 	byPriority: Record<TaskPriority, number>;
 	memberWorkload: IMemberWorkload[];
 	weeklyThroughput: Array<{ date: string; completedCount: number }>;
+}
+
+export interface IWorkspaceAnalytics extends IAnalyticsMetrics {
+	workspaceId: string;
+	totalProjects: number;
+	totalMembers: number;
+}
+
+export interface IProjectAnalytics extends IAnalyticsMetrics {
+	project: {
+		id: string;
+		name: string;
+		key: string;
+		workspaceId: string;
+	};
+	byColumn: Array<{
+		id: string;
+		name: string;
+		category: ColumnCategory;
+		color: string | null;
+		taskCount: number;
+	}>;
 }
