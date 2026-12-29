@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -27,11 +27,13 @@ function LoginForm() {
 	const router = useRouter();
 	const searchParams = useSearchParams();
 	const redirectTo = searchParams.get("redirect") || "/dashboard";
+	const isDemoParam = searchParams.get("demo") === "1";
 
 	const setAccessToken = useAuthStore((s) => s.setAccessToken);
 	const setAuth = useAuthStore((s) => s.setAuth);
 
 	const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null);
+	const [demoSigningIn, setDemoSigningIn] = useState(false);
 
 	const {
 		register,
@@ -42,9 +44,25 @@ function LoginForm() {
 		resolver: zodResolver(loginSchema),
 	});
 
-	const fillDemoCredentials = () => {
+	useEffect(() => {
+		if (isDemoParam) {
+			setValue("email", "admin@sprintdesk.app");
+			setValue("password", "Password123!");
+		}
+	}, [isDemoParam, setValue]);
+
+	const handleOneClickDemoLogin = async () => {
 		setValue("email", "admin@sprintdesk.app");
 		setValue("password", "Password123!");
+		setDemoSigningIn(true);
+		try {
+			await onSubmit({
+				email: "admin@sprintdesk.app",
+				password: "Password123!",
+			});
+		} finally {
+			setDemoSigningIn(false);
+		}
 	};
 
 	const onSubmit = async (values: LoginFormValues) => {
@@ -148,10 +166,12 @@ function LoginForm() {
 				<Button
 					type="button"
 					variant="outline"
-					onClick={fillDemoCredentials}
-					className="h-10 w-full text-sm"
+					disabled={demoSigningIn || isSubmitting}
+					onClick={handleOneClickDemoLogin}
+					className="h-10 w-full text-sm font-medium"
 				>
-					Fill demo credentials (admin@sprintdesk.app)
+					{demoSigningIn && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+					1-Click Demo Sign In (admin@sprintdesk.app)
 				</Button>
 			</div>
 

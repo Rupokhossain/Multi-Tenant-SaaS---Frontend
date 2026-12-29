@@ -18,12 +18,13 @@ import {
 	Settings,
 	Sparkles,
 	Sun,
+	UserCircle,
 	Users,
 	X,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 import {
 	CreateOrgModal,
 	CreateWorkspaceModal,
@@ -34,6 +35,7 @@ import {
 	useMarkNotificationRead,
 	useNotifications,
 	useOrganizations,
+	useWorkspaceProjects,
 	useWorkspaces,
 } from "@/features/tenant/useTenantQueries";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -65,6 +67,8 @@ export function DashboardShell({ children }: { children: ReactNode }) {
 	const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 	const [orgMenuOpen, setOrgMenuOpen] = useState(false);
 	const [notifOpen, setNotifOpen] = useState(false);
+	const [avatarMenuOpen, setAvatarMenuOpen] = useState(false);
+	const [searchFocused, setSearchFocused] = useState(false);
 	const [createOrgOpen, setCreateOrgOpen] = useState(false);
 	const [createWsOpen, setCreateWsOpen] = useState(false);
 	const [searchText, setSearchText] = useState("");
@@ -72,9 +76,30 @@ export function DashboardShell({ children }: { children: ReactNode }) {
 	const { data: orgs = [], isLoading: orgsLoading } = useOrganizations();
 	const { data: workspaces = [], isLoading: wsLoading } =
 		useWorkspaces(activeOrgId);
+	const { data: workspaceProjects = [] } =
+		useWorkspaceProjects(activeWorkspaceId);
 	const { data: notifData } = useNotifications();
 	const markRead = useMarkNotificationRead();
 	const markAllRead = useMarkAllNotificationsRead();
+
+	const trimmedSearch = searchText.trim().toLowerCase();
+	const matchedWorkspaces = useMemo(() => {
+		if (!trimmedSearch) return [];
+		return workspaces.filter(
+			(w) =>
+				w.name.toLowerCase().includes(trimmedSearch) ||
+				w.slug.toLowerCase().includes(trimmedSearch),
+		);
+	}, [workspaces, trimmedSearch]);
+
+	const matchedProjects = useMemo(() => {
+		if (!trimmedSearch) return [];
+		return workspaceProjects.filter(
+			(p) =>
+				p.name.toLowerCase().includes(trimmedSearch) ||
+				p.key.toLowerCase().includes(trimmedSearch),
+		);
+	}, [workspaceProjects, trimmedSearch]);
 
 	useEffect(() => {
 		if (!isAuthLoading && !user) {
@@ -238,6 +263,14 @@ export function DashboardShell({ children }: { children: ReactNode }) {
 							Org &amp; Invites
 						</Link>
 					)}
+					<Link
+						href="/dashboard/profile"
+						onClick={() => setMobileMenuOpen(false)}
+						className={navLinkClass(pathname === "/dashboard/profile")}
+					>
+						<UserCircle className="h-4 w-4" />
+						My Profile
+					</Link>
 				</div>
 
 				{/* Workspaces */}
@@ -406,10 +439,89 @@ export function DashboardShell({ children }: { children: ReactNode }) {
 							<input
 								type="text"
 								value={searchText}
-								onChange={(e) => setSearchText(e.target.value)}
+								onFocus={() => setSearchFocused(true)}
+								onBlur={() => setTimeout(() => setSearchFocused(false), 180)}
+								onKeyDown={(e) => {
+									if (e.key === "Escape") {
+										setSearchText("");
+										setSearchFocused(false);
+									}
+								}}
+								onChange={(e) => {
+									setSearchText(e.target.value);
+									setSearchFocused(true);
+								}}
 								placeholder="Search workspaces, projects..."
 								className="h-10 w-full rounded-xl border border-border bg-card pl-9 pr-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
 							/>
+
+							{searchFocused && trimmedSearch.length > 0 && (
+								<div className="absolute left-0 right-0 top-11 z-40 rounded-2xl border border-border bg-card p-2 shadow-2xl">
+									{matchedWorkspaces.length === 0 &&
+									matchedProjects.length === 0 ? (
+										<p className="px-3 py-4 text-center text-xs text-muted-foreground">
+											No matching workspaces or boards.
+										</p>
+									) : (
+										<div className="max-h-72 space-y-2 overflow-y-auto">
+											{matchedWorkspaces.length > 0 && (
+												<div>
+													<p className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+														Workspaces
+													</p>
+													{matchedWorkspaces.map((ws) => (
+														<button
+															key={ws.id}
+															type="button"
+															onMouseDown={() => {
+																setActiveWorkspaceId(ws.id);
+																setSearchText("");
+																setSearchFocused(false);
+																router.push(
+																	`/dashboard/workspaces/${ws.id}/projects`,
+																);
+															}}
+															className="flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs font-medium hover:bg-muted"
+														>
+															<span className="truncate">{ws.name}</span>
+															<span className="rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">
+																{ws.myRole}
+															</span>
+														</button>
+													))}
+												</div>
+											)}
+
+											{matchedProjects.length > 0 && activeWorkspaceId && (
+												<div>
+													<p className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+														Project Boards
+													</p>
+													{matchedProjects.map((proj) => (
+														<button
+															key={proj.id}
+															type="button"
+															onMouseDown={() => {
+																setSearchText("");
+																setSearchFocused(false);
+																router.push(
+																	`/dashboard/workspaces/${activeWorkspaceId}/projects/${proj.id}`,
+																);
+															}}
+															className="flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-xs font-medium hover:bg-muted"
+														>
+															<span className="truncate">{proj.name}</span>
+															<span className="rounded bg-[#7a5357]/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#7a5357] dark:text-[#e3b8bc]">
+																{proj.key}
+															</span>
+														</button>
+													))}
+												</div>
+											)}
+										</div>
+									)}
+								</div>
+							)}
 						</div>
 					</div>
 
@@ -474,6 +586,9 @@ export function DashboardShell({ children }: { children: ReactNode }) {
 													onClick={() => {
 														if (!n.isRead) markRead.mutate(n.id);
 														setNotifOpen(false);
+														if (n.linkUrl?.startsWith("/")) {
+															router.push(n.linkUrl);
+														}
 													}}
 													className={`w-full px-4 py-3 text-left transition-colors hover:bg-muted/60 ${
 														!n.isRead ? "bg-accent/60" : ""
@@ -523,9 +638,65 @@ export function DashboardShell({ children }: { children: ReactNode }) {
 							</span>
 						</button>
 
-						{/* User Avatar Pill */}
-						<div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#7a5357] to-[#5d3d40] text-xs font-bold text-white shadow-xs">
-							{user.name.charAt(0).toUpperCase()}
+						{/* User Avatar Menu */}
+						<div className="relative">
+							<button
+								type="button"
+								onClick={() => {
+									setAvatarMenuOpen((p) => !p);
+									setNotifOpen(false);
+								}}
+								aria-label="Account menu"
+								className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#7a5357] to-[#5d3d40] text-xs font-bold text-white shadow-xs ring-2 ring-transparent transition hover:ring-[#7a5357]/40"
+							>
+								{user.name.charAt(0).toUpperCase()}
+							</button>
+
+							{avatarMenuOpen && (
+								<div className="absolute right-0 top-11 z-40 w-60 rounded-2xl border border-border bg-card p-1.5 shadow-2xl">
+									<div className="border-b border-border px-3 py-2.5">
+										<p className="truncate text-sm font-semibold text-foreground">
+											{user.name}
+										</p>
+										<p className="truncate text-xs text-muted-foreground">
+											{user.email}
+										</p>
+									</div>
+									<div className="py-1">
+										<Link
+											href="/dashboard/profile"
+											onClick={() => setAvatarMenuOpen(false)}
+											className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-foreground hover:bg-muted"
+										>
+											<UserCircle className="h-4 w-4 text-muted-foreground" />
+											My Profile &amp; Memberships
+										</Link>
+										{activeOrg && (
+											<Link
+												href={`/dashboard/orgs/${activeOrg.id}/settings`}
+												onClick={() => setAvatarMenuOpen(false)}
+												className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-foreground hover:bg-muted"
+											>
+												<Settings className="h-4 w-4 text-muted-foreground" />
+												Organization Settings
+											</Link>
+										)}
+									</div>
+									<div className="border-t border-border pt-1">
+										<button
+											type="button"
+											onClick={() => {
+												setAvatarMenuOpen(false);
+												logout();
+											}}
+											className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-medium text-rose-600 hover:bg-rose-500/10 dark:text-rose-400"
+										>
+											<LogOut className="h-4 w-4" />
+											Sign out
+										</button>
+									</div>
+								</div>
+							)}
 						</div>
 					</div>
 				</header>

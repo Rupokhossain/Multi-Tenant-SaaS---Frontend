@@ -106,7 +106,7 @@ export default function HomePage() {
 								Create an organization
 							</Link>
 							<Link
-								href="/login"
+								href="/login?demo=1"
 								className={cn(
 									buttonVariants({ variant: "outline", size: "lg" }),
 									"h-10 rounded-md border-zinc-300 px-5 text-sm font-medium text-zinc-800 hover:bg-zinc-50",
